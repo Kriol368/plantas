@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/bootstrap/css/bootstrap.min.css}">
+    <title>Detalles de la Planta</title>
+</head>
+<body>
+<div class="container mt-5">
+
+<!-- Mostrar foto de la planta -->
+<img th:src="@{/fotos/{nombreImagen}(nombreImagen=${planta.foto})}" alt="Foto de la planta" style="width: 200px;">
+
+<h1 th:text="${planta.nombre}">Nombre de la planta</h1>
+<p th:text="'Tipo: ' + ${planta.tipo}">Tipo de planta</p>
+<p th:text="'Altura: ' + ${planta.altura} + ' metros'">Altura de la planta</p>
+
+<a th:href="@{/planta/editar/{id_planta}(id_planta=${planta.id_planta})}">Modificar planta</a>
+
+<p><a th:href="@{/plantas}">Volver a la lista de plantas</a></p>
+
+</div>
+</body>
+</html>

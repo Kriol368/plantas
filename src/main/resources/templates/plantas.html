@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/bootstrap/css/bootstrap.min.css}">
+    <title>Lista de Plantas</title>
+</head>
+<body>
+<div class="container mt-5">
+
+<div class="container mt-4">
+
+    <h1 class="mb-4">Plantas</h1>
+    <p th:if="${plantas.size() > 0}">Aquí tienes una lista de todas las plantas:</p>
+    <p th:unless="${plantas.size() > 0}">No se han encontrado plantas.</p>
+
+    <p th:each="planta : ${plantas}">
+        <label th:text="${planta.id_planta}">Id de la planta</label> -
+        <label th:text="${planta.nombre}">Nombre de la planta</label> (<label th:text="${planta.altura}">Altura de la planta</label> m)
+
+        <!-- Mostrar enlace a la página de detalles de la planta -->
+        <a th:href="@{/planta/{id_planta}(id_planta=${planta.id_planta})}">Ver detalles</a>
+    </p>
+</div>
+</div>
+</body>
+</html>

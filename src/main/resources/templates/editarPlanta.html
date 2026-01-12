@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" th:href="@{/bootstrap/css/bootstrap.min.css}">
+    <title>Editar planta</title>
+</head>
+<body>
+<div class="container mt-5">
+
+<h1>Modificar planta</h1>
+
+<form th:action="@{/planta/guardar}"
+      th:object="${planta}"
+      method="post">
+
+    <input type="hidden" th:field="*{id_planta}">
+
+    <p><label>Nombre: </label><input type="text" th:field="*{nombre}"></p>
+    <p><label>Tipo: </label><input type="text" th:field="*{tipo}"></p>
+    <p><label>Altura: </label><input type="number" step="0.1" th:field="*{altura}"></p>
+    <p><label>Foto: </label><input type="text" th:field="*{foto}"></p>
+
+    <button type="submit">Guardar cambios</button>
+</form>
+
+<p><a th:href="@{/planta/{id_planta}(id_planta=${planta.id_planta})}">Volver al detalle</a></p>
+
+</div>
+</body>
+</html>
