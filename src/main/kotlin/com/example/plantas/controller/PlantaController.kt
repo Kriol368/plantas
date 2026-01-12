@@ -1,66 +1,65 @@
 package com.example.plantas.controller
 
 import com.example.plantas.model.Planta
+import com.example.plantas.service.PlantaService
 import org.springframework.stereotype.Controller
 import org.springframework.ui.Model
 import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.ModelAttribute
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 
 
 @Controller
-class PlantaController {
-
-    private val plantas = mutableListOf(
-        Planta(1, "Rosa", "Flor", 0.5, "rosa.jpg"),
-        Planta(2, "Cactus", "Suculenta", 1.2, "cactus.jpg"),
-        Planta(5, "Orquídea", "Flor", 0.3, "orquidea.jpg")
-    )
+class PlantaController(
+    private val plantaService: PlantaService
+) {
 
     @GetMapping("/plantas")
-    fun mostrarPlantas(model: Model): String {
-        model.addAttribute("plantas", plantas)
-        return "plantas" // vista de la lista de plantas (Nombre del archivo HTML en src/main/resources/templates)
+    fun listar(model: Model): String {
+        model.addAttribute("plantas", plantaService.listarPlantas())
+        return "plantas"
     }
 
-    // Detalles de una planta
     @GetMapping("/planta/{id_planta}")
-    fun verPlanta(@PathVariable id_planta: Int, model: Model): String {
-        // Buscar la planta por id
-        val planta = plantas.find { it.id_planta == id_planta }
-
-        // Comprobamos si existe
-        if (planta == null) {
-            return "errorPlanta" // vista de error sencilla
-        }
+    fun detalle(@PathVariable id_planta: Int, model: Model): String {
+        val planta = plantaService.buscarPorId(id_planta) ?: return "errorPlanta"
 
         model.addAttribute("planta", planta)
-        return "detallePlanta" // vista de detalle de una planta
+        return "detallePlanta"
     }
 
-    // formulario para modificar
-    @GetMapping("/planta/editar/{id_planta}")
-    fun editarPlanta(
-        @PathVariable id_planta: Int, model: Model
-    ): String {
+    // CREAR nueva planta
+    @GetMapping("/plantas/nueva")
+    fun nuevaPlanta(model: Model): String {
+        // Pasamos un objeto vacío (o con ID 0/null) para el formulario
+        // Como tu data class tiene tipos primitivos, pon valores por defecto dummy
+        val plantaVacia = Planta(0, "", "", 0.0, "")
+        model.addAttribute("planta", plantaVacia)
+        model.addAttribute("titulo", "Nueva Planta")
+        return "formularioPlanta"
+    }
 
-        val planta = plantas.find { it.id_planta == id_planta } ?: return "errorPlanta"
-
+    // EDITAR planta existente
+    @GetMapping("/plantas/editar/{id_planta}")
+    fun editarPlanta(@PathVariable id_planta: Int, model: Model): String {
+        val planta = plantaService.buscarPorId(id_planta) ?: return "redirect:/plantas"
         model.addAttribute("planta", planta)
-        return "editarPlanta"
+        model.addAttribute("titulo", "Editar Planta")
+        return "formularioPlanta"
     }
 
-    @PostMapping("/planta/guardar")
-    fun guardarCambios(plantaModificada: Planta): String {
+    // Procesar el GUARDADO (sirve para crear y editar)
+    @PostMapping("/plantas/guardar")
+    fun guardarPlanta(@ModelAttribute planta: Planta): String {
+        plantaService.guardar(planta)
+        return "redirect:/plantas"
+    }
 
-        val planta = plantas.find { it.id_planta == plantaModificada.id_planta }
-
-        if (planta != null) {
-            planta.nombre = plantaModificada.nombre
-            planta.tipo = plantaModificada.tipo
-            planta.altura = plantaModificada.altura
-            planta.foto = plantaModificada.foto
-        }
-        return "redirect:/planta/${plantaModificada.id_planta}"
+    // Procesar el BORRADO
+    @GetMapping("/plantas/borrar/{id_planta}")
+    fun borrarPlanta(@PathVariable id_planta: Int): String {
+        plantaService.borrar(id_planta)
+        return "redirect:/plantas"
     }
 }
